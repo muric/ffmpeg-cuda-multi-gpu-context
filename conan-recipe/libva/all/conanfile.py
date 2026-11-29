@@ -1,9 +1,9 @@
 from conan import ConanFile
-from conan import tools
 from conan.tools.layout import basic_layout
 from conan.tools.files import (
     chdir, copy, get, export_conandata_patches
 )
+from conan.tools.microsoft import unix_path
 from conan.tools.system.package_manager import Apt
 import os
 
@@ -36,8 +36,8 @@ class LibVAConan(ConanFile):
         self.run("make install")
 
     def generate(self):
-        with chdir(self, self.build_folder):
-            prefix = tools.unix_path(self.package_folder) if self.settings.os == 'Windows' else self.package_folder
+        with chdir(self, self.build_path):
+            prefix = unix_path(self, self.package_path) if self.settings.os == 'Windows' else self.package_path
             args = "--prefix=%s" % prefix
             args = args + (' --disable-x11' if self.options.disable_x11 else ' --enable-x11')
             args = args + (' --enable-shared' if self.options.shared else ' --disable-shared')

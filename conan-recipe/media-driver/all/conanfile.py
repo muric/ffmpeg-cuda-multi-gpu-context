@@ -1,6 +1,5 @@
-from conan import ConanFile, tools
+from conan import ConanFile
 from conan.tools.cmake import CMake, CMakeToolchain
-from conan.tools import CppInfo
 from conan.tools.files import (
     copy, get, export_conandata_patches
 )
@@ -33,7 +32,7 @@ class MediaDriverConan(ConanFile):
         tc = CMakeToolchain(self)
         tc.variables["PKG_CONFIG_USE_CMAKE_PREFIX_PATH"] = True
         tc.variables["BUILD_TYPE"] =  self.settings.build_type
-        tc.variables["CMAKE_PREFIX_PATH"] = self.build_folder + "/" +  self._source_folder + ";" + libva.package_folder + ";" + igdgmm.package_folder
+        tc.variables["CMAKE_PREFIX_PATH"] = self.build_path + "/" +  self._source_folder + ";" + libva.package_path + ";" + igdgmm.package_path
         tc.variables["CFLAGS"] ="-Wno-error"
         tc.variables["CXXFLAGS"] ="-Wno-error"
         if self.options.enable_kernels:
@@ -68,9 +67,9 @@ class MediaDriverConan(ConanFile):
         cmake.build()
 
     def package(self):
-        copy(self, "*.h", self.build_folder, os.path.join(self.package_folder + "/include/")) #copy headers
-        copy(self, "*.so", self.build_folder, os.path.join(self.package_folder + "/lib/"),keep_path=False) # copy shared lib
-        copy(self, "*.a", self.build_folder, os.path.join(self.package_folder + "lib/"),keep_path=False) # copy static lib
+        copy(self, "*.h", self.build_path, os.path.join(self.package_path + "/include/")) #copy headers
+        copy(self, "*.so", self.build_path, os.path.join(self.package_path + "/lib/"),keep_path=False) # copy shared lib
+        copy(self, "*.a", self.build_path, os.path.join(self.package_path + "lib/"),keep_path=False) # copy static lib
         #copy("*.h", dst="include", keep_path=False)
         #copy("*.so", dst="lib", keep_path=False)
         #copy("*.a", dst="lib", keep_path=False)

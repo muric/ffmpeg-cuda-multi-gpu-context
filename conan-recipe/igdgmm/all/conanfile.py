@@ -18,17 +18,17 @@ class IgdgmmConan(ConanFile):
         get(self, **self.conan_data["sources"][self.version], strip_root=True, destination=self._source_folder)
 
     def generate(self):
-        with chdir(self, self.build_folder):
+        with chdir(self, self.build_path):
             tc = CMakeToolchain(self)
             tc.variables["PKG_CONFIG_USE_CMAKE_PREFIX_PATH"] = True
             tc.variables["BUILD_TYPE"] =  self.settings.build_type
-            tc.variables["CMAKE_PREFIX_PATH"] = self.build_folder + "/" +  self._source_folder
+            tc.variables["CMAKE_PREFIX_PATH"] = self.build_path + "/" +  self._source_folder
             tc.variables["CFLAGS"] ="-Wno-error"
             tc.variables["CXXFLAGS"] ="-Wno-error"
             tc.generate()
         
     def build(self):
-        with chdir(self, self.build_folder):
+        with chdir(self, self.build_path):
             #with chdir(self,self._source_folder):
             cmake = CMake(self)
             cmake.configure(build_script_folder=self._source_folder)

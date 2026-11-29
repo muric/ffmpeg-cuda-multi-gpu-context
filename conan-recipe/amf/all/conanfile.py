@@ -21,7 +21,7 @@ class amfConan(ConanFile):
         self.output.info("Header only package, skipping build")
 
     def package(self):
-        copy(self, "*", os.path.join(self.build_folder, self.amf_header), os.path.join(self.package_folder,"include","AMF"))
+        copy(self, "*", os.path.join(self.build_path, self.amf_header), os.path.join(self.package_path,"include","AMF"))
 
     def package_info(self):
         self.cpp_info.includedirs = ["include"]

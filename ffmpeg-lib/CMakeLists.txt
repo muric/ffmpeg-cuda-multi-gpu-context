@@ -5,8 +5,8 @@
 # --- AMF (AMD) ---
 add_executable(decode_amf decode_amf.cpp)
 target_link_libraries(decode_amf
-    PRIVATE CONAN_PKG::ffmpeg
-    PRIVATE CONAN_PKG::spdlog
+    PRIVATE ffmpeg::ffmpeg
+    PRIVATE spdlog::spdlog
 )
 
 # --- CUDA (NVIDIA) — только если CUDAToolkit доступен ---
@@ -15,8 +15,8 @@ if(CUDAToolkit_FOUND)
     target_include_directories(decode_cuda PRIVATE ${CUDAToolkit_INCLUDE_DIRS})
     target_link_libraries(decode_cuda
         PRIVATE CUDA::cuda_driver
-        PRIVATE CONAN_PKG::ffmpeg
-        PRIVATE CONAN_PKG::spdlog
+        PRIVATE ffmpeg::ffmpeg
+        PRIVATE spdlog::spdlog
     )
 else()
     message(STATUS "decode_cuda skipped: CUDAToolkit not found")

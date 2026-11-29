@@ -17,11 +17,11 @@ class ffnvcodecConan(ConanFile):
         git.checkout("c5e4af74850a616c42d39ed45b9b8568b71bf8bf")
 
     def build(self):
-        self.run("make PREFIX=%s" % self.package_folder)
+        self.run("make PREFIX=%s" % self.package_path)
         self.output.info("Header only package, skipping build")
 
     def package(self):
-        copy(self, "*.h", self.build_folder, os.path.join(self.package_folder))
+        copy(self, "*.h", self.build_path, os.path.join(self.package_path))
 
     def package_info(self):
         self.cpp_info.includedirs = ["include"]
