@@ -1,56 +1,49 @@
 # ffmpeg-cuda-multi-gpu-context
 
-Примеры HW-декодирования видео (H.264/HEVC) через FFmpeg 5.1 на разных GPU:
-**AMD (AMF)**, **NVIDIA (CUDA/cuvid)**, **Intel (VAAPI)**.
+Примеры HW-декодирования видео (H.264/HEVC) через FFmpeg 9.0.2 на разных GPU.
 
-Сборка через **Conan 2** + CMake.
+> **Важно:** это **пример/погонка**, не production-код. Основное отличие от conan-center-index — **поддержка AMF (AMD)**, которой нет в стандартном рецепте conan-center. Рецепт ffmpeg патчен: добавлена опция `with_amf` + `--enable-amf` + зависимость от `amf/v1.4.30`.
 
-## Структура проекта
+## Что здесь есть
+
+- **AMF (AMD)** — `with_amf` патч в ffmpeg-рецепте (уникально, в conan-center нет)
+- **CUDA (NVIDIA)** — `with_nvcodec` (из conan-center)
+- **VAAPI (Intel/AMD)** — `with_vaapi` (из conan-center)
+- **VDPAU (NVIDIA)** — `with_vdpau` (из conan-center)
+
+## Структура
 
 ```
-ffmpeg-cuda-multi-gpu-context/
-├── CMakeLists.txt              # корневой CMake (find_package, CUDAToolkit)
-├── conanfile.py                # manifest зависимостей для `conan install .`
-├── conan-export.sh             # экспорт всех conan-рецептов
+├── CMakeLists.txt              # корневой CMake
+├── conanfile.py                # manifest зависимостей (conan install .)
+├── conan-export.sh             # экспорт conan-рецептов
 ├── .clang-tidy                 # конфиг clang-tidy
 ├── .github/workflows/build.yml # CI: build + clang-tidy
 ├── ffmpeg-lib/
-│   ├── CMakeLists.txt          # 2 executable: decode_amf, decode_cuda
-│   ├── decode_amf.cpp          # пример HW-декодирования через AMF (AMD)
-│   └── decode.cpp              # пример HW-декодирования через CUDA (NVIDIA)
+│   ├── decode_amf.cpp          # пример: HW-декодирование через AMF (AMD)
+│   └── decode.cpp              # пример: HW-декодирование через CUDA (NVIDIA)
 └── conan-recipe/
-    ├── amf/                    # AMD Media Framework headers (header-only)
-    ├── ffmpeg/                 # FFmpeg 5.1 (с --enable-amf, --enable-cuda, --enable-vaapi)
+    ├── amf/                    # AMF headers (header-only, git clone)
+    ├── ffmpeg/                 # FFmpeg 9.0.2 (conan-center + патч with_amf)
     ├── ffnvcodec/              # NVIDIA nv-codec-headers (header-only)
     ├── libva/                  # VA-API
     ├── media-driver/           # Intel iHD media driver
-    └── igdgmm/                 # Intel GMM library
+    └── igdgmm/                 # Intel GMM
 ```
-
-## Требования
-
-- **OS:** Linux (Ubuntu 22.04+ проверено в CI)
-- **Conan 2.x** (`pip install "conan>=2,<3"`)
-- **CMake 3.15+**
-- **GCC 11+**
-- **GPU драйверы:**
-  - AMD: драйвер с AMF (Radeon, входит в стандартный драйвер AMD)
-  - NVIDIA: CUDA Toolkit (для `decode_cuda`, опционально)
-  - Intel: libva + media-driver (iHD)
 
 ## Сборка
 
 ```bash
-# 1. Экспорт conan-рецептов (amf, ffmpeg, ffnvcodec, libva, media-driver, igdgmm)
+# 1. Экспорт conan-рецептов
 bash conan-export.sh
 
-# 2. Создать conan profile (один раз)
+# 2. Conan profile (один раз)
 conan profile detect
 
-# 3. Установить зависимости + собрать ffmpeg
+# 3. Зависимости + сборка ffmpeg
 conan install . --output-folder=build --build=missing -s build_type=Release
 
-# 4. Configure + build
+# 4. CMake + build
 cmake -B build -G "Unix Makefiles" \
   -DCMAKE_TOOLCHAIN_FILE=build/conan_toolchain.cmake \
   -DCMAKE_BUILD_TYPE=Release
@@ -58,51 +51,40 @@ cmake --build build -j$(nproc)
 ```
 
 Результат:
-- `build/ffmpeg-lib/decode_amf` — AMF-декодер (всегда)
-- `build/ffmpeg-lib/decode_cuda` — CUDA-декодер (только если установлен CUDA Toolkit)
+- `build/ffmpeg-lib/decode_amf` — AMF-декодер
+- `build/ffmpeg-lib/decode_cuda` — CUDA-декодер (если установлен CUDA Toolkit)
 
 ## Использование
 
 ```bash
-# Декодирование через AMF (AMD GPU)
+# AMF (AMD GPU)
 ./build/ffmpeg-lib/decode_amf input.mp4 output-prefix
-# → output-prefix-0000.pgm, output-prefix-0001.pgm, ...
+# → output-prefix-0000.pgm, ...
 
-# Декодирование через CUDA (NVIDIA GPU)
+# CUDA (NVIDIA GPU)
 ./build/ffmpeg-lib/decode_cuda input.mp4 output-prefix
 ```
 
-Вход: `.mp4`, `.h264`, `.hevc`. Выход: PGM-файлы (Y-плоскость).
-При 10-bit контенте (P010) кадры пропускаются (PGM 8-bit).
+## Патч with_amf в ffmpeg-рецепте
 
-## Опции FFmpeg (conanfile.py)
+Conan-center **не поддерживает AMF**. В `conan-recipe/ffmpeg/all/conanfile.py` добавлено:
 
-| Опция | Linux | Описание |
-|-------|-------|----------|
-| `with_amf` | `True` | AMF-декодер (AMD) |
-| `with_vaapi` | `True` | VAAPI-декодер (Intel/AMD) |
-| `with_cuda` | `False` | CUDA-декодер (NVIDIA) |
-| `shared` | `True` | shared-библиотеки |
-| `with_libx264` | `True` | x264-энкодер |
-| `with_libx265` | `True` | x265-энкодер |
-| `with_vulkan` | `False` | Vulkan |
-| `qsv` | `False` | Intel QuickSync |
-
-## CI (GitHub Actions)
-
-`.github/workflows/build.yml`:
-- **build-linux** — checkout → conan export → conan install → cmake → build → verify decode_amf
-- **lint** — clang-tidy на `decode_amf.cpp` (после build)
-
-Запуск: push на main + pull_request.
+| Место | Что |
+|-------|-----|
+| `options` | `"with_amf": [True, False]` |
+| `default_options` | `"with_amf": False` |
+| `config_options()` | `del self.options.with_amf` для non-Linux/Windows/FreeBSD |
+| `requirements()` | `self.requires("amf/v1.4.30@self-muradyan/stable", visible=False)` |
+| `generate()` | `opt_enable_disable("amf", ...)` → `--enable-amf` |
+| `package_info()` | `avcodec.requires.append("amf::amf")` |
 
 ## Рецепты Conan
 
-| Рецепт | Версия | Назначение |
-|---------|--------|------------|
-| `ffmpeg/5.1@self-muradyan/stable` | 5.1 | FFmpeg (AMF+CUDA+VAAPI) |
-| `amf/v1.4.30@self-muradyan/stable` | v1.4.30 | AMF headers (header-only) |
-| `ffnvcodec/12.0.16.0@self-muradyan/stable` | 12.0.16.0 | NVIDIA nv-codec-headers (header-only) |
-| `libva/2.14@self-muradyan/stable` | 2.14 | VA-API |
-| `media-driver/22.3.1@self-muradyan/stable` | 22.3.1 | Intel iHD media driver |
-| `igdgmm/22.1.2@self-muradyan/stable` | 22.1.2 | Intel GMM |
+| Рецепт | Версия | Источник |
+|---------|--------|----------|
+| `ffmpeg/9.0.2@self-muradyan/stable` | 9.0.2 | conan-center + патч AMF |
+| `amf/v1.4.30@self-muradyan/stable` | v1.4.30 | header-only (git clone) |
+| `ffnvcodec/12.0.16.0@self-muradyan/stable` | 12.0.16.0 | header-only (git clone) |
+| `libva/2.14@self-muradyan/stable` | 2.14 | autotools |
+| `media-driver/22.3.1@self-muradyan/stable` | 22.3.1 | cmake |
+| `igdgmm/22.1.2@self-muradyan/stable` | 22.1.2 | cmake |
