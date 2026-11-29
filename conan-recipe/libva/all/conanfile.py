@@ -36,8 +36,8 @@ class LibVAConan(ConanFile):
         self.run("make install")
 
     def generate(self):
-        with chdir(self, self.build_path):
-            prefix = unix_path(self, self.package_path) if self.settings.os == 'Windows' else self.package_path
+        with chdir(self, self.build_folder):
+            prefix = unix_path(self, self.package_folder) if self.settings.os == 'Windows' else self.package_folder
             args = "--prefix=%s" % prefix
             args = args + (' --disable-x11' if self.options.disable_x11 else ' --enable-x11')
             args = args + (' --enable-shared' if self.options.shared else ' --disable-shared')

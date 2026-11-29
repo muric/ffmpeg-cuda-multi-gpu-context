@@ -380,12 +380,12 @@ class FFMpegConan(ConanFile):
             # suppress MSVC linker warnings: https://trac.ffmpeg.org/ticket/7396
             # warning LNK4049: locally defined symbol x264_levels imported
             # warning LNK4049: locally defined symbol x264_bit_depth imported
-            replace_in_file(self, os.path.join(self.source_path, "libavcodec", "libx264.c"),
+            replace_in_file(self, os.path.join(self.source_folder, "libavcodec", "libx264.c"),
                                   "#define X264_API_IMPORTS 1", "")
         # upgrade cuda compute, to disable warning of deprecated function
         if self.options.with_cuda:
             nvcc_compute = 'nvccflags_default="-gencode arch=compute_52,code=sm_52 -O2"'
-            replace_in_file(self, os.path.join(self.source_path, 'configure'),
+            replace_in_file(self, os.path.join(self.source_folder, 'configure'),
                                   'nvccflags_default="-gencode arch=compute_30,code=sm_30 -O2"',
                                   '%s' % nvcc_compute)
 
@@ -393,17 +393,17 @@ class FFMpegConan(ConanFile):
             # https://trac.ffmpeg.org/ticket/5675
             openssl_libraries = " ".join(
                 [f"-l{lib}" for lib in self.dependencies["openssl"].cpp_info.aggregated_components().libs])
-            replace_in_file(self, os.path.join(self.source_path, "configure"),
+            replace_in_file(self, os.path.join(self.source_folder, "configure"),
                                   "check_lib openssl openssl/ssl.h SSL_library_init -lssl -lcrypto -lws2_32 -lgdi32 ||",
                                   f"check_lib openssl openssl/ssl.h OPENSSL_init_ssl {openssl_libraries} || ")
 
-        replace_in_file(self, os.path.join(self.source_path, "configure"), "echo libx264.lib", "echo x264.lib")
+        replace_in_file(self, os.path.join(self.source_folder, "configure"), "echo libx264.lib", "echo x264.lib")
         if self.settings.os == "Linux":
             if self.options.with_vaapi:
                libva = self.dependencies["libva"]
                #vaapi_libraries = self.dependencies["libva"].lib_paths
                str_vaapi_libraries = ''.join(libva.cpp_info.libdirs)
-               self.run("cp -r %s/pkgconfig/* %s" % (str_vaapi_libraries, self.build_path + "/conan"))
+               self.run("cp -r %s/pkgconfig/* %s" % (str_vaapi_libraries, self.build_folder + "/conan"))
 
     @property
     def _default_compilers(self):
@@ -710,35 +710,35 @@ class FFMpegConan(ConanFile):
         self._patch_sources()
         if self.options.with_libx264:
             # ffmepg expects libx264.pc instead of x264.pc
-            with chdir(self, self.generators_path):
+            with chdir(self, self.generators_folder):
                 shutil.copy("x264.pc", "libx264.pc")
         autotools = Autotools(self)
         autotools.configure()
         autotools.make()
 
     def package(self):
-        copy(self, "LICENSE.md", src=self.source_path, dst=os.path.join(self.package_path, "licenses"))
+        copy(self, "LICENSE.md", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses"))
         autotools = Autotools(self)
         autotools.install()
-        rmdir(self, os.path.join(self.package_path, "lib", "pkgconfig"))
-        rmdir(self, os.path.join(self.package_path, "share"))
+        rmdir(self, os.path.join(self.package_folder, "lib", "pkgconfig"))
+        rmdir(self, os.path.join(self.package_folder, "share"))
         if is_msvc(self):
             if self.options.shared:
                 # ffmpeg created `.lib` files in the `/bin` folder
-                for fn in os.listdir(os.path.join(self.package_path, "bin")):
+                for fn in os.listdir(os.path.join(self.package_folder, "bin")):
                     if fn.endswith(".lib"):
-                        rename(self, os.path.join(self.package_path, "bin", fn),
-                               os.path.join(self.package_path, "lib", fn))
-                rm(self, "*.def", os.path.join(self.package_path, "lib"))
+                        rename(self, os.path.join(self.package_folder, "bin", fn),
+                               os.path.join(self.package_folder, "lib", fn))
+                rm(self, "*.def", os.path.join(self.package_folder, "lib"))
             else:
                 # ffmpeg produces `.a` files that are actually `.lib` files
-                with chdir(self, os.path.join(self.package_path, "lib")):
+                with chdir(self, os.path.join(self.package_folder, "lib")):
                     for lib in glob.glob("*.a"):
                         rename(self, lib, lib[3:-2] + ".lib")
 
     def _read_component_version(self, component_name):
         # since 5.1, major version may be defined in version_major.h instead of version.h
-        component_folder = os.path.join(self.package_path, "include", f"lib{component_name}")
+        component_folder = os.path.join(self.package_folder, "include", f"lib{component_name}")
         version_file_name = os.path.join(component_folder, "version.h")
         version_major_file_name = os.path.join(component_folder, "version_major.h")
         pattern = f"define LIB{component_name.upper()}_VERSION_(MAJOR|MINOR|MICRO)[ \t]+(\\d+)"
