@@ -401,7 +401,7 @@ class FFMpegConan(ConanFile):
         if self.options.get_safe("with_nvcodec"):
             self.requires("nv-codec-headers/[>=11.1.5.3 <12.0 || >=12.0.16.1 <12.1 || >=12.1.14.0 <14]")
         if self.options.get_safe("with_amf"):
-            self.requires("amf/v1.4.30@self-muradyan/stable", visible=False)
+            self.requires("amf/v1.4.30@self-muradyan/stable")
             
     def validate(self):
         if self.options.with_ssl == "securetransport" and not is_apple_os(self):
