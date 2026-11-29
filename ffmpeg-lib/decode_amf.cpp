@@ -3,7 +3,7 @@
 //
 // Работает так же, как CUDA-пример decode.cpp, только:
 //   * device type = "amf"
-//   * hw_pix_fmt  = AV_PIX_FMT_AMF
+//   * hw_pix_fmt  = AV_PIX_FMT_AMF_SURFACE
 //   * decoder     = h264_amf (или hevc_amf)
 //
 // Запуск:
@@ -16,10 +16,23 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <string>
 #include <libavcodec/avcodec.h>
+#include <libavformat/avformat.h>
+#include <libavutil/error.h>
 #include <libavutil/hwcontext.h>
 #include <libavutil/imgutils.h>
 #include <spdlog/spdlog.h>
+
+// ---------------------------------------------------------------------------
+// Обёртка для av_err2str — макрос возвращает временный char[],
+// spdlog::fmt нельзя передавать по указателю на временный объект.
+// ---------------------------------------------------------------------------
+static std::string av_err_str(int errnum) {
+    char buf[AV_ERROR_MAX_STRING_SIZE];
+    av_make_error_string(buf, AV_ERROR_MAX_STRING_SIZE, errnum);
+    return buf;
+}
 
 // ---------------------------------------------------------------------------
 // Сохранить кадр в PGM (только Y-плоскость, чтобы пример оставался простым).
@@ -49,10 +62,10 @@ static int process_frame(const char *outfilename, AVFrame *frame,
 
     // Если кадр на GPU (AMF) — копируем в CPU-память.
     // av_hwframe_transfer_data сам заполняет sw_frame->format/width/height.
-    if (frame->format == AV_PIX_FMT_AMF) {
+    if (frame->format == AV_PIX_FMT_AMF_SURFACE) {
         int ret = av_hwframe_transfer_data(sw_frame, frame, 0);
         if (ret < 0) {
-            spdlog::error("D2H transfer failed: {}", av_err2str(ret));
+            spdlog::error("D2H transfer failed: {}", av_err_str(ret));
             return ret;
         }
         out = sw_frame;
@@ -60,7 +73,7 @@ static int process_frame(const char *outfilename, AVFrame *frame,
         // При 10-bit AMF (P010) PGM (8-bit) будет битый — пропускаем кадр
         if (out->format != AV_PIX_FMT_NV12 && out->format != AV_PIX_FMT_YUV420P) {
             spdlog::warn("Skipping frame {}: unsupported format {}", *frame_count,
-                         av_get_pix_fmt_name(out->format));
+                         av_get_pix_fmt_name((AVPixelFormat)out->format));
             (*frame_count)++;
             return 0;
         }
@@ -80,7 +93,7 @@ static enum AVPixelFormat get_hw_format(AVCodecContext *ctx,
                                         const enum AVPixelFormat *pix_fmts) {
     (void)ctx;
     for (const enum AVPixelFormat *p = pix_fmts; *p != AV_PIX_FMT_NONE; p++) {
-        if (*p == AV_PIX_FMT_AMF)
+        if (*p == AV_PIX_FMT_AMF_SURFACE)
             return *p;
     }
     spdlog::error("Failed to get HW surface format (AMF)");
@@ -153,7 +166,7 @@ int main(int argc, char **argv) {
     AVBufferRef *hw_device_ctx = NULL;
     ret = av_hwdevice_ctx_create(&hw_device_ctx, amf_type, NULL, NULL, 0);
     if (ret < 0) {
-        spdlog::error("Failed to create AMF HW device: {}", av_err2str(ret));
+        spdlog::error("Failed to create AMF HW device: {}", av_err_str(ret));
         avcodec_free_context(&c);
         avformat_close_input(&fmt_ctx);
         return 1;
@@ -180,10 +193,10 @@ int main(int argc, char **argv) {
 
     // Sanity check: после open2 у AMF-декодера должен быть hw_frames_ctx
     if (c->hw_frames_ctx &&
-        c->hw_frames_ctx->format != AV_PIX_FMT_AMF) {
+        c->hw_frames_ctx->format != AV_PIX_FMT_AMF_SURFACE) {
         spdlog::warn("hw_frames_ctx->format is not AMF (got {}), "
                      "decoder may fall back to SW",
-                     av_get_pix_fmt_name(c->hw_frames_ctx->format));
+                     av_get_pix_fmt_name((AVPixelFormat)c->hw_frames_ctx->format));
     }
 
     // ------------------------------------------------------------------
@@ -199,7 +212,7 @@ int main(int argc, char **argv) {
         ret = av_read_frame(fmt_ctx, pkt);
         if (ret < 0) {
             if (ret != AVERROR_EOF)
-                spdlog::error("av_read_frame failed: {}", av_err2str(ret));
+                spdlog::error("av_read_frame failed: {}", av_err_str(ret));
             break;
         }
         if (pkt->stream_index == video_stream) {
@@ -211,14 +224,14 @@ int main(int argc, char **argv) {
                 }
             }
             if (ret < 0 && ret != AVERROR(EAGAIN) && ret != AVERROR_EOF) {
-                spdlog::error("receive_frame failed: {}", av_err2str(ret));
+                spdlog::error("receive_frame failed: {}", av_err_str(ret));
                 exit_code = 1;
                 goto cleanup;
             }
 
             ret = avcodec_send_packet(c, pkt);
             if (ret < 0) {
-                spdlog::error("send_packet failed: {}", av_err2str(ret));
+                spdlog::error("send_packet failed: {}", av_err_str(ret));
                 exit_code = 1;
                 goto cleanup;
             }
@@ -239,7 +252,7 @@ int main(int argc, char **argv) {
     // ------------------------------------------------------------------
     ret = avcodec_send_packet(c, NULL);
     if (ret < 0) {
-        spdlog::error("flush send_packet failed: {}", av_err2str(ret));
+        spdlog::error("flush send_packet failed: {}", av_err_str(ret));
         exit_code = 1;
     }
     while (true) {
@@ -247,7 +260,7 @@ int main(int argc, char **argv) {
         if (ret == AVERROR(EAGAIN) || ret == AVERROR_EOF)
             break;
         if (ret < 0) {
-            spdlog::error("flush receive_frame failed: {}", av_err2str(ret));
+            spdlog::error("flush receive_frame failed: {}", av_err_str(ret));
             exit_code = 1;
             break;
         }
