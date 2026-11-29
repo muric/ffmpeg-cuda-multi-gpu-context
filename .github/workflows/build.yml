@@ -1,0 +1,108 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-linux:
+    name: Compile check (Ubuntu 22.04)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake gcc g++ libva-dev python3-pip
+          pip3 install "conan<2"
+
+      - name: Cache Conan
+        uses: actions/cache@v4
+        with:
+          path: ~/.conan/data
+          key: conan-${{ runner.os }}-${{ hashFiles('conan-recipe/**/conanfile.py') }}
+          restore-keys: |
+            conan-${{ runner.os }}-
+
+      - name: Export Conan recipes
+        run: bash conan-export.sh
+
+      - name: Create Conan profile
+        run: |
+          conan profile new default --detect
+          conan profile update settings.compiler=gcc default
+          conan profile update settings.compiler.version=11 default
+          conan profile update settings.compiler.libcxx=libstdc++11 default
+          conan profile update settings.build_type=Release default
+
+      - name: Configure
+        run: |
+          mkdir -p build
+          cd build
+          cmake .. -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: |
+          cd build
+          cmake --build . --config Release -j"$(nproc)"
+
+      - name: Verify decode_amf exists
+        run: |
+          test -x build/decode_amf || { echo "decode_amf not found"; exit 1; }
+          echo "decode_amf OK"
+
+  lint:
+    name: clang-tidy
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    needs: build-linux
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-tidy cmake gcc g++ libva-dev python3-pip
+          pip3 install "conan<2"
+
+      - name: Cache Conan
+        uses: actions/cache@v4
+        with:
+          path: ~/.conan/data
+          key: conan-${{ runner.os }}-${{ hashFiles('conan-recipe/**/conanfile.py') }}
+          restore-keys: |
+            conan-${{ runner.os }}-
+
+      - name: Export Conan recipes
+        run: bash conan-export.sh
+
+      - name: Create Conan profile
+        run: |
+          conan profile new default --detect
+          conan profile update settings.compiler=gcc default
+          conan profile update settings.compiler.version=11 default
+          conan profile update settings.compiler.libcxx=libstdc++11 default
+          conan profile update settings.build_type=Release default
+
+      - name: Configure (compile_commands.json)
+        run: |
+          mkdir -p build
+          cd build
+          cmake .. -DCMAKE_BUILD_TYPE=Release
+
+      - name: Run clang-tidy
+        run: |
+          cd build
+          clang-tidy -p . ../ffmpeg-lib/decode_amf.cpp \
+            --use-color 2>&1 | tee tidy-report.txt
+          # Не фейлим на warnings, только на errors
+          if grep -q "error:" tidy-report.txt; then
+            echo "clang-tidy found errors"
+            exit 1
+          fi
+          echo "clang-tidy passed"
