@@ -17,7 +17,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake gcc g++ libva-dev python3-pip
+          sudo apt-get install -y cmake gcc g++ libva-dev libdrm-dev python3-pip meson automake libtool
           pip3 install "conan>=2,<3"
 
       - name: Cache Conan
@@ -65,7 +65,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang-tidy cmake gcc g++ libva-dev python3-pip
+          sudo apt-get install -y clang-tidy cmake gcc g++ libva-dev libdrm-dev python3-pip meson automake libtool
           pip3 install "conan>=2,<3"
 
       - name: Cache Conan
