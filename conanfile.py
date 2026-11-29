@@ -68,7 +68,9 @@ class DecoderConan(ConanFile):
             self.options["ffmpeg"].with_pulse = False
             self.options["ffmpeg"].with_xcb = False
             self.options["ffmpeg"].with_nvcodec = False
-            # HW-декодирование: AMF (AMD) + VAAPI (Intel/AMD)
+            # HW-декодирование: разные GPU, включаем оба
+            # with_amf — AMD (AMD GPU)
+            # with_vaapi — Intel (Intel GPU)
             self.options["ffmpeg"].with_vaapi = True
             self.options["ffmpeg"].with_amf = True
             self.options["ffmpeg"].with_vulkan = False
