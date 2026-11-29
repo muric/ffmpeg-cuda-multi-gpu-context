@@ -21,7 +21,9 @@ class amfConan(ConanFile):
         self.output.info("Header only package, skipping build")
 
     def package(self):
-        copy(self, "*", os.path.join(self.build_folder, self.amf_header), os.path.join(self.package_folder,"include","AMF"))
+        # ffmpeg configure: check_cpp_condition amf "AMF/core/Version.h"
+        # → хедеры должны быть в include/AMF/core/Version.h
+        copy(self, "*", os.path.join(self.build_folder, self.amf_header), os.path.join(self.package_folder, "include"))
 
     def package_info(self):
         self.cpp_info.includedirs = ["include"]

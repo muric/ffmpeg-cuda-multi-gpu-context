@@ -591,7 +591,10 @@ class FFMpegConan(ConanFile):
             opt_enable_disable("nvenc", self.options.get_safe("with_nvcodec")),
             opt_enable_disable("nvdec", self.options.get_safe("with_nvcodec")),
             opt_enable_disable("cuvid", self.options.get_safe("with_nvcodec")),
-            opt_enable_disable("amf", self.options.get_safe("with_amf")),
+            # AMF — hwaccel в ffmpeg 9.0, не external library.
+            # check_cpp_condition ищет AMF/core/Version.h через CPPFLAGS.
+            # AutotoolsDeps уже добавляет -I{amf}/include в CPPFLAGS.
+            # --enable-amf здесь не нужен (hwaccel autodetect).
             # FIXME: CUDA kernel compilation
             "--disable-cuda-llvm",
             "--disable-cuda-nvcc",
