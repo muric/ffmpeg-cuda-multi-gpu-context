@@ -10,11 +10,11 @@ class DecoderConan(ConanFile):
     def requirements(self):
         if self.settings.os == "Macos":
             self.requires("spdlog/1.12.0")
-            self.requires("ffmpeg/5.1@self-muradyan/stable")
+            self.requires("ffmpeg/9.0.2@self-muradyan/stable")
             self.requires("ffnvcodec/12.0.16.0@self-muradyan/stable")
         else:
             self.requires("spdlog/1.12.0")
-            self.requires("ffmpeg/5.1@self-muradyan/stable")
+            self.requires("ffmpeg/9.0.2@self-muradyan/stable")
             self.requires("libva/2.14@self-muradyan/stable")
             self.requires("media-driver/22.3.1@self-muradyan/stable")
             self.requires("ffnvcodec/12.0.16.0@self-muradyan/stable")
@@ -22,7 +22,7 @@ class DecoderConan(ConanFile):
 
     def configure(self):
         if self.settings.os == "Macos":
-            self.options["ffmpeg"].with_cuda = False
+            self.options["ffmpeg"].with_nvcodec = False
             self.options["ffmpeg"].with_vaapi = False
             self.options["ffmpeg"].with_amf = False
             self.options["ffmpeg"].fPIC = True
@@ -55,7 +55,7 @@ class DecoderConan(ConanFile):
             self.options["ffmpeg"].qsv = False
             self.options["ffmpeg"].with_vulkan = False
         else:
-            self.options["ffmpeg"].with_cuda = False
+            self.options["ffmpeg"].with_nvcodec = False
             self.options["ffmpeg"].with_vaapi = True
             self.options["ffmpeg"].with_amf = True
             self.options["ffmpeg"].fPIC = True
