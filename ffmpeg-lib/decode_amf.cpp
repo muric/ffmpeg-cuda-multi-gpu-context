@@ -119,7 +119,7 @@ int main(int argc, char **argv) {
     }
 
     int video_stream = -1;
-    AVCodec *codec = NULL;
+    const AVCodec *codec = NULL;
     int ret = av_find_best_stream(fmt_ctx, AVMEDIA_TYPE_VIDEO, -1, -1, &codec, 0);
     if (ret < 0) {
         spdlog::error("No video stream found");

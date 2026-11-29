@@ -10,81 +10,67 @@ class DecoderConan(ConanFile):
     def requirements(self):
         if self.settings.os == "Macos":
             self.requires("spdlog/1.12.0")
-            self.requires("ffmpeg/5.1@self-muradyan/stable")
-            self.requires("ffnvcodec/12.0.16.0@self-muradyan/stable")
+            self.requires("ffmpeg/9.0.2@self-muradyan/stable")
         else:
             self.requires("spdlog/1.12.0")
-            self.requires("ffmpeg/5.1@self-muradyan/stable")
-            self.requires("libva/2.14@self-muradyan/stable")
-            self.requires("media-driver/22.3.1@self-muradyan/stable")
-            self.requires("ffnvcodec/12.0.16.0@self-muradyan/stable")
+            self.requires("ffmpeg/9.0.2@self-muradyan/stable")
             self.requires("amf/v1.4.30@self-muradyan/stable")
 
     def configure(self):
         if self.settings.os == "Macos":
-            self.options["ffmpeg"].with_cuda = False
+            self.options["ffmpeg"].fPIC = True
+            self.options["ffmpeg"].shared = True
+            self.options["ffmpeg"].postproc = False
+            self.options["ffmpeg"].with_zlib = False
+            self.options["ffmpeg"].with_bzip2 = False
+            self.options["ffmpeg"].with_lzma = False
+            self.options["ffmpeg"].with_libiconv = False
+            self.options["ffmpeg"].with_freetype = False
+            self.options["ffmpeg"].with_openjpeg = False
+            self.options["ffmpeg"].with_openh264 = False
+            self.options["ffmpeg"].with_opus = False
+            self.options["ffmpeg"].with_vorbis = False
+            self.options["ffmpeg"].with_libx264 = True
+            self.options["ffmpeg"].with_libx265 = True
+            self.options["ffmpeg"].with_libvpx = True
+            self.options["ffmpeg"].with_libmp3lame = False
+            self.options["ffmpeg"].with_libfdk_aac = True
+            self.options["ffmpeg"].with_libwebp = False
+            self.options["ffmpeg"].with_ssl = False
+            self.options["ffmpeg"].with_libalsa = False
+            self.options["ffmpeg"].with_pulse = False
+            self.options["ffmpeg"].with_xcb = False
+            self.options["ffmpeg"].with_nvcodec = False
             self.options["ffmpeg"].with_vaapi = False
             self.options["ffmpeg"].with_amf = False
-            self.options["ffmpeg"].fPIC = True
-            self.options["ffmpeg"].shared = True
-            self.options["ffmpeg"].postproc = False
-            self.options["ffmpeg"].zlib = False
-            self.options["ffmpeg"].bzlib = False
-            self.options["ffmpeg"].lzma = False
-            self.options["ffmpeg"].iconv = False
-            self.options["ffmpeg"].freetype = False
-            self.options["ffmpeg"].openjpeg = False
-            self.options["ffmpeg"].openh264 = False
-            self.options["ffmpeg"].opus = False
-            self.options["ffmpeg"].vorbis = False
-            self.options["ffmpeg"].with_libx264 = True
-            self.options["ffmpeg"].with_libx265 = True
-            self.options["ffmpeg"].vpx = True
-            self.options["ffmpeg"].mp3lame = False
-            self.options["ffmpeg"].fdk_aac = True
-            self.options["ffmpeg"].webp = False
-            self.options["ffmpeg"].openssl = False
-            self.options["ffmpeg"].alsa = False
-            self.options["ffmpeg"].pulse = False
-            self.options["ffmpeg"].xcb = False
-            self.options["ffmpeg"].protocols = True
-            self.options["ffmpeg"].network = True
-            self.options["ffmpeg"].outdev_sdl = False
-            self.options["ffmpeg"].nonfree = True
-            self.options["ffmpeg"].pthreads = True
-            self.options["ffmpeg"].qsv = False
             self.options["ffmpeg"].with_vulkan = False
         else:
-            self.options["ffmpeg"].with_cuda = False
-            self.options["ffmpeg"].with_vaapi = True
-            self.options["ffmpeg"].with_amf = True
             self.options["ffmpeg"].fPIC = True
             self.options["ffmpeg"].shared = True
             self.options["ffmpeg"].postproc = False
-            self.options["ffmpeg"].zlib = False
-            self.options["ffmpeg"].bzlib = False
-            self.options["ffmpeg"].lzma = False
-            self.options["ffmpeg"].iconv = False
-            self.options["ffmpeg"].freetype = False
-            self.options["ffmpeg"].openjpeg = False
-            self.options["ffmpeg"].openh264 = False
-            self.options["ffmpeg"].opus = False
-            self.options["ffmpeg"].vorbis = False
+            self.options["ffmpeg"].with_zlib = False
+            self.options["ffmpeg"].with_bzip2 = False
+            self.options["ffmpeg"].with_lzma = False
+            self.options["ffmpeg"].with_libiconv = False
+            self.options["ffmpeg"].with_freetype = False
+            self.options["ffmpeg"].with_openjpeg = False
+            self.options["ffmpeg"].with_openh264 = False
+            self.options["ffmpeg"].with_opus = False
+            self.options["ffmpeg"].with_vorbis = False
             self.options["ffmpeg"].with_libx264 = True
             self.options["ffmpeg"].with_libx265 = True
-            self.options["ffmpeg"].vpx = True
-            self.options["ffmpeg"].mp3lame = False
-            self.options["ffmpeg"].fdk_aac = False
-            self.options["ffmpeg"].webp = False
-            self.options["ffmpeg"].openssl = False
-            self.options["ffmpeg"].alsa = False
-            self.options["ffmpeg"].pulse = False
-            self.options["ffmpeg"].xcb = False
-            self.options["ffmpeg"].protocols = True
-            self.options["ffmpeg"].network = True
-            self.options["ffmpeg"].outdev_sdl = False
-            self.options["ffmpeg"].nonfree = True
-            self.options["ffmpeg"].pthreads = True
-            self.options["ffmpeg"].qsv = False
+            self.options["ffmpeg"].with_libvpx = True
+            self.options["ffmpeg"].with_libmp3lame = False
+            self.options["ffmpeg"].with_libfdk_aac = False
+            self.options["ffmpeg"].with_libwebp = False
+            self.options["ffmpeg"].with_ssl = False
+            self.options["ffmpeg"].with_libalsa = False
+            self.options["ffmpeg"].with_pulse = False
+            self.options["ffmpeg"].with_xcb = False
+            self.options["ffmpeg"].with_nvcodec = False
+            # HW-декодирование: разные GPU, включаем оба
+            # with_amf — AMD (AMD GPU)
+            # with_vaapi — Intel (Intel GPU)
+            self.options["ffmpeg"].with_vaapi = True
+            self.options["ffmpeg"].with_amf = True
             self.options["ffmpeg"].with_vulkan = False
-            self.options["media-driver"].enable_kernels = True
