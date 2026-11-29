@@ -192,11 +192,14 @@ int main(int argc, char **argv) {
     spdlog::info("Using AMF decoder: {}", codec->name);
 
     // Sanity check: после open2 у AMF-декодера должен быть hw_frames_ctx
-    if (c->hw_frames_ctx &&
-        c->hw_frames_ctx->format != AV_PIX_FMT_AMF_SURFACE) {
-        spdlog::warn("hw_frames_ctx->format is not AMF (got {}), "
-                     "decoder may fall back to SW",
-                     av_get_pix_fmt_name((AVPixelFormat)c->hw_frames_ctx->format));
+    if (c->hw_frames_ctx) {
+        const AVHWFramesContext *frames_ctx =
+            (const AVHWFramesContext *)c->hw_frames_ctx->data;
+        if (frames_ctx && frames_ctx->format != AV_PIX_FMT_AMF_SURFACE) {
+            spdlog::warn("hw_frames_ctx->format is not AMF (got {}), "
+                         "decoder may fall back to SW",
+                         av_get_pix_fmt_name(frames_ctx->format));
+        }
     }
 
     // ------------------------------------------------------------------
