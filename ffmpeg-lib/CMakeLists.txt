@@ -1,18 +1,23 @@
-set(project ffmpeg_lib)
+# Каждый декодер-пример — отдельный executable.
+# decode_amf.cpp требует только ffmpeg (AMF линкуется к системной libamfcore).
+# decode.cpp требует CUDA::cuda_driver (h264_cuvid) — только если CUDAToolkit найден.
 
-set(${PROJECT_NAME}_SOURCES
-    decode.cpp)
-
-#include cuda to enable cuda context in hw_contex_cuda
-include_directories(${CUDAToolkit_INCLUDE_DIRS})
-
-add_library(
-    ${PROJECT_NAME} SHARED
-    ${${PROJECT_NAME}_HEADERS}
+# --- AMF (AMD) ---
+add_executable(decode_amf decode_amf.cpp)
+target_link_libraries(decode_amf
+    PRIVATE CONAN_PKG::ffmpeg
+    PRIVATE CONAN_PKG::spdlog
 )
 
-target_link_libraries(
-    INTERFACE CUDA::cuda_driver
-    PUBLIC CONAN_PKG::ffmpeg
-    PUBLIC CONAN_PKG::spdlog
-)
+# --- CUDA (NVIDIA) — только если CUDAToolkit доступен ---
+if(CUDAToolkit_FOUND)
+    add_executable(decode_cuda decode.cpp)
+    target_include_directories(decode_cuda PRIVATE ${CUDAToolkit_INCLUDE_DIRS})
+    target_link_libraries(decode_cuda
+        PRIVATE CUDA::cuda_driver
+        PRIVATE CONAN_PKG::ffmpeg
+        PRIVATE CONAN_PKG::spdlog
+    )
+else()
+    message(STATUS "decode_cuda skipped: CUDAToolkit not found")
+endif()

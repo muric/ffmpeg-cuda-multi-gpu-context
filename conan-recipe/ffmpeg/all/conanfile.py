@@ -241,7 +241,7 @@ class FFMpegConan(ConanFile):
             del self.options.with_xcb
             del self.options.with_libalsa
             del self.options.with_pulse
-            del self.options.with_cuda
+            #del self.options.with_cuda
         if self.settings.os != "Macos":
             del self.options.with_appkit
         if self.settings.os not in ["Macos", "iOS", "tvOS"]:

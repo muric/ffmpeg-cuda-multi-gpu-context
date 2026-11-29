@@ -37,9 +37,10 @@ add_compile_options(
 #conan
 
 include(conan.cmake)
-if(APPLE)
+if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
     conan_cmake_run(REQUIRES
             spdlog/1.12.0
+            libfdk_aac/2.0.2
             ffmpeg/5.1@self-muradyan/stable
             ffnvcodec/12.0.16.0@self-muradyan/stable
             BASIC_SETUP CMAKE_TARGETS
@@ -62,7 +63,7 @@ if(APPLE)
             ffmpeg/*:x265=True
             ffmpeg/*:vpx=True
             ffmpeg/*:mp3lame=False
-            ffmpeg/*:fdk_aac=False
+            ffmpeg/*:fdk_aac=True
             ffmpeg/*:webp=False
             ffmpeg/*:openssl=False
             ffmpeg/*:alsa=False
@@ -87,6 +88,7 @@ else()
             libva/2.14@self-muradyan/stable
             media-driver/22.3.1@self-muradyan/stable
             ffnvcodec/12.0.16.0@self-muradyan/stable
+            amf/v1.4.30@self-muradyan/stable
             BASIC_SETUP CMAKE_TARGETS
             BUILD missing
             OPTIONS
@@ -119,12 +121,13 @@ else()
             ffmpeg/*:network=True
             ffmpeg/*:outdev_sdl=False
             ffmpeg/*:nonfree=True
-            ffmpeg/*:with_cuda=False
+            #ffmpeg/*:with_cuda=False
             ffmpeg/*:disable_autodetect=False
             ffmpeg/*:pthreads=True
             ffmpeg/*:vpx=True
             ffmpeg/*:qsv=False
             ffmpeg/*:with_vulkan=False
+            ffmpeg/*:with_amf=True
             media-driver/*:enable_kernels=True
         )
 endif()
@@ -132,6 +135,15 @@ endif()
 set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} -s")
 set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -s")
 
-find_package(CUDAToolkit REQUIRED)
+# CUDAToolkit нужен только для decode.cpp (h264_cuvid).
+# Для decode_amf.cpp (AMF) CUDA не требуется.
+if(NOT APPLE)
+    find_package(CUDAToolkit QUIET)
+    if(CUDAToolkit_FOUND)
+        message(STATUS "CUDAToolkit found: ${CUDAToolkit_VERSION}")
+    else()
+        message(WARNING "CUDAToolkit not found — decode_cuda target will be skipped")
+    endif()
+endif()
 
 add_subdirectory(ffmpeg-lib)

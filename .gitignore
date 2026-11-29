@@ -1,0 +1,44 @@
+# Qt Creator
+CMakeLists.txt.user
+CMakeLists.txt.user.*
+
+# Build files
+build/
+build-*/
+cmake-build-*/
+CMakeCache.txt
+CMakeFiles/
+CMakeOutputs/
+Makefile
+makefile
+cmake_install.cmake
+install_manifest.txt
+compile_commands.json
+
+# Conan
+conanbuildinfo.cmake
+conaninfo.txt
+conan.lock
+conan_imports_manifest.txt
+
+# Object files
+*.o
+*.obj
+*.so
+*.so.*
+*.a
+*.dylib
+*.dll
+*.exe
+
+# IDE folders and files
+.vs/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+*.log
