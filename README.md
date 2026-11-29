@@ -24,8 +24,7 @@
 │   └── decode.cpp              # пример: HW-декодирование через CUDA (NVIDIA)
 └── conan-recipe/
     ├── amf/                    # AMF headers (header-only, git clone)
-    ├── ffmpeg/                 # FFmpeg 9.0.2 (conan-center + патч with_amf)
-    ├── ffnvcodec/              # NVIDIA nv-codec-headers (header-only)
+    └── ffmpeg/                 # FFmpeg 9.0.2 (conan-center + патч with_amf)
 
 ```
 
@@ -82,7 +81,3 @@ Conan-center **не поддерживает AMF**. В `conan-recipe/ffmpeg/all/
 |---------|--------|----------|
 | `ffmpeg/9.0.2@self-muradyan/stable` | 9.0.2 | conan-center + патч AMF |
 | `amf/v1.4.30@self-muradyan/stable` | v1.4.30 | header-only (git clone) |
-
-
-| `media-driver/22.3.1@self-muradyan/stable` | 22.3.1 | cmake |
-| `igdgmm/22.1.2@self-muradyan/stable` | 22.1.2 | cmake |
