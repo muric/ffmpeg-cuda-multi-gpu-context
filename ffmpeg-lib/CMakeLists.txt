@@ -3,6 +3,7 @@
 # decode.cpp требует CUDA::cuda_driver (h264_cuvid) — только если CUDAToolkit найден.
 
 # --- AMF (AMD) ---
+find_package(ffmpeg REQUIRED)
 find_package(amf REQUIRED)
 add_executable(decode_amf decode_amf.cpp)
 target_link_libraries(decode_amf
