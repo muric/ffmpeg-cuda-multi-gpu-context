@@ -10,8 +10,6 @@ cd ../../ffmpeg/all
 conan export . --name=ffmpeg --version=9.0.2 --user=self-muradyan --channel=stable
 cd ../../media-driver/all
 conan export . --name=media-driver --version=22.3.1 --user=self-muradyan --channel=stable
-cd ../../libva/all
-conan export . --name=libva --version=2.14 --user=self-muradyan --channel=stable
 cd ../../igdgmm/all
 conan export . --name=igdgmm --version=22.1.2 --user=self-muradyan --channel=stable
 
