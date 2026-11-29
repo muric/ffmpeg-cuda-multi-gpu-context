@@ -26,8 +26,7 @@
     ├── amf/                    # AMF headers (header-only, git clone)
     ├── ffmpeg/                 # FFmpeg 9.0.2 (conan-center + патч with_amf)
     ├── ffnvcodec/              # NVIDIA nv-codec-headers (header-only)
-    ├── media-driver/           # Intel iHD media driver
-    └── igdgmm/                 # Intel GMM
+
 ```
 
 ## Сборка

@@ -14,7 +14,6 @@ class DecoderConan(ConanFile):
         else:
             self.requires("spdlog/1.12.0")
             self.requires("ffmpeg/9.0.2@self-muradyan/stable")
-            self.requires("media-driver/22.3.1@self-muradyan/stable")
             self.requires("amf/v1.4.30@self-muradyan/stable")
 
     def configure(self):
@@ -72,4 +71,3 @@ class DecoderConan(ConanFile):
             self.options["ffmpeg"].with_vaapi = True
             self.options["ffmpeg"].with_amf = True
             self.options["ffmpeg"].with_vulkan = False
-            self.options["media-driver"].enable_kernels = True
