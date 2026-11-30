@@ -44,20 +44,24 @@ jobs:
             -DCMAKE_TOOLCHAIN_FILE=build/conan_toolchain.cmake \
             -DCMAKE_BUILD_TYPE=Release
 
-      - name: Debug: ffmpeg package info
+      - name: "Debug: ffmpeg package info"
         run: |
-          echo "=== ffmpeg shared option ==="
-          grep -i "shared" build/conanbuild.conf 2>/dev/null || true
-          echo "=== ffmpeg package folder ==="
-          FFMPEG_PKG=$(conan cache path ffmpeg/9.0.2@self-muradyan/stable:$(conan list "ffmpeg/9.0.2@self-muradyan/stable:*" 2>/dev/null | grep -oP '[a-f0-9]{32}' | head -1) 2>/dev/null || echo "not found")
-          echo "ffmpeg pkg: $FFMPEG_PKG"
-          ls -la "$FFMPEG_PKG/lib/" 2>/dev/null | head -20
-          echo "=== ffmpeg::avcodec target in CMakeDeps ==="
-          grep -A5 "ffmpeg::avcodec" build/ffmpeg-release-x86_64-gnu.cmake 2>/dev/null | head -20
-          echo "=== link.txt ==="
-          cat build/ffmpeg-lib/CMakeFiles/decode_amf.dir/link.txt 2>/dev/null || echo "no link.txt yet"
-          echo "=== data.cmake LIBS ==="
-          grep "LIBS_RELEASE\|LIBRARY_TYPE" build/ffmpeg-release-x86_64-gnu-data.cmake 2>/dev/null | head -10
+          set +e
+          echo "=== conan list ffmpeg ==="
+          conan list "ffmpeg/9.0.2@self-muradyan/stable:*" 2>&1 | head -20
+          echo "=== data.cmake ==="
+          find build -name "ffmpeg*-data.cmake" 2>/dev/null | head -3
+          DATA=$(find build -name "ffmpeg*-data.cmake" 2>/dev/null | head -1)
+          [ -n "$DATA" ] && grep -E "LIBS_RELEASE|LIBRARY_TYPE|LIB_DIRS_RELEASE" "$DATA" | head -15
+          echo "=== CMakeDeps targets ==="
+          find build -name "ffmpeg*Target*.cmake" 2>/dev/null | head -3
+          TGT=$(find build -name "ffmpeg*Target*.cmake" 2>/dev/null | head -1)
+          [ -n "$TGT" ] && grep -E "ffmpeg::|IMPORTED_LOCATION|LIBRARY_TYPE" "$TGT" | head -20
+          echo "=== ffmpeg package lib ==="
+          PKG=$(conan cache path "ffmpeg/9.0.2@self-muradyan/stable:*" 2>&1 | grep "/p" | head -1)
+          echo "PKG=$PKG"
+          [ -n "$PKG" ] && ls "$PKG/lib/" 2>/dev/null | head -10
+          set -e
 
       - name: Build
         run: cmake --build build -j"$(nproc)"
