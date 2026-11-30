@@ -44,6 +44,21 @@ jobs:
             -DCMAKE_TOOLCHAIN_FILE=build/conan_toolchain.cmake \
             -DCMAKE_BUILD_TYPE=Release
 
+      - name: Debug: ffmpeg package info
+        run: |
+          echo "=== ffmpeg shared option ==="
+          grep -i "shared" build/conanbuild.conf 2>/dev/null || true
+          echo "=== ffmpeg package folder ==="
+          FFMPEG_PKG=$(conan cache path ffmpeg/9.0.2@self-muradyan/stable:$(conan list "ffmpeg/9.0.2@self-muradyan/stable:*" 2>/dev/null | grep -oP '[a-f0-9]{32}' | head -1) 2>/dev/null || echo "not found")
+          echo "ffmpeg pkg: $FFMPEG_PKG"
+          ls -la "$FFMPEG_PKG/lib/" 2>/dev/null | head -20
+          echo "=== ffmpeg::avcodec target in CMakeDeps ==="
+          grep -A5 "ffmpeg::avcodec" build/ffmpeg-release-x86_64-gnu.cmake 2>/dev/null | head -20
+          echo "=== link.txt ==="
+          cat build/ffmpeg-lib/CMakeFiles/decode_amf.dir/link.txt 2>/dev/null || echo "no link.txt yet"
+          echo "=== data.cmake LIBS ==="
+          grep "LIBS_RELEASE\|LIBRARY_TYPE" build/ffmpeg-release-x86_64-gnu-data.cmake 2>/dev/null | head -10
+
       - name: Build
         run: cmake --build build -j"$(nproc)"
 
