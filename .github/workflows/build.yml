@@ -66,6 +66,25 @@ jobs:
       - name: Build
         run: cmake --build build -j"$(nproc)"
 
+      - name: "Debug: link command"
+        run: |
+          set +e
+          echo "=== link.txt ==="
+          cat build/ffmpeg-lib/CMakeFiles/decode_amf.dir/link.txt 2>/dev/null || echo "NO link.txt"
+          echo ""
+          echo "=== ffmpeg .so files in package ==="
+          PKG=$(conan cache path "ffmpeg/9.0.2@self-muradyan/stable:93449b911c02c8895f297b1c72eacba1de3fd19f" 2>/dev/null | tail -1)
+          echo "PKG=$PKG"
+          ls -la "$PKG/lib/" 2>/dev/null | head -15
+          echo ""
+          echo "=== ffmpeg-Target-release.cmake (avcodec section) ==="
+          grep -A20 "COMPONENT ffmpeg::avcodec" build/ffmpeg-Target-release.cmake 2>/dev/null | head -25
+          echo ""
+          echo "=== CONAN_LIB ffmpeg_avcodec ==="
+          grep "CONAN_LIB::ffmpeg_avcodec" build/ffmpeg-Target-release.cmake 2>/dev/null | head -5
+          set -e
+        continue-on-error: true
+
       - name: Verify decode_amf exists
         run: |
           test -x build/ffmpeg-lib/decode_amf || test -x build/decode_amf \
