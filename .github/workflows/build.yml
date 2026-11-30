@@ -44,12 +44,13 @@ jobs:
             -DCMAKE_TOOLCHAIN_FILE=build/conan_toolchain.cmake \
             -DCMAKE_BUILD_TYPE=Release
 
-      - name: "Debug: link.txt"
-        run: |
-          cat build/ffmpeg-lib/CMakeFiles/decode_amf.dir/link.txt
-
       - name: Build
-        run: cmake --build build -j"$(nproc)"
+        run: |
+          echo "=== LINK COMMAND ==="
+          cat build/ffmpeg-lib/CMakeFiles/decode_amf.dir/link.txt
+          echo "=== END LINK ==="
+          echo ""
+          cmake --build build -j"$(nproc)"
 
       - name: Verify decode_amf exists
         run: |
