@@ -887,12 +887,10 @@ class FFMpegConan(ConanFile):
 
         if self.settings.os in ("FreeBSD", "Linux"):
             avutil.system_libs.extend(["pthread", "dl"])
-            if self.options.get_safe("fPIC") and self.options.avcodec and self.settings.compiler in ("gcc", "clang"):
-                # https://trac.ffmpeg.org/ticket/1713
-                # https://ffmpeg.org/platform.html#Advanced-linking-configuration
-                # https://ffmpeg.org/pipermail/libav-user/2014-December/007719.html
-                avcodec.exelinkflags.append("-Wl,-Bsymbolic")
-                avcodec.sharedlinkflags.append("-Wl,-Bsymbolic")
+            # -Wl,-Bsymbolic УДАЛЕНО: добавляет DT_SYMBOLIC флаг к .so,
+            # который ломает линковку shared ffmpeg из кастомной директории
+            # (GNU ld не может резолвить символы из .so с DT_SYMBOLIC).
+            # См. trac ticket #1713 — актуально только для static builds.
             if self.options.avfilter:
                 avfilter.system_libs.append("pthread")
         elif self.settings.os == "Windows":

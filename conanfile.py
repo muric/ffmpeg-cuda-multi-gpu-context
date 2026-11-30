@@ -57,8 +57,13 @@ class DecoderConan(ConanFile):
             self.options["ffmpeg"].with_openh264 = False
             self.options["ffmpeg"].with_opus = False
             self.options["ffmpeg"].with_vorbis = False
+            # with_libx265=False: рецепт libx265 из conan-center имеет
+            # sharedlinkflags=["-Wl,-Bsymbolic"], который через AutotoolsDeps
+            # попадает в LDFLAGS → --extra-ldflags → все ffmpeg .so получают
+            # DT_SYMBOLIC → линкер не может резолвить символы из .so.
+            # Для decode_amf (HW-декодирование) x265 не нужен.
             self.options["ffmpeg"].with_libx264 = True
-            self.options["ffmpeg"].with_libx265 = True
+            self.options["ffmpeg"].with_libx265 = False
             self.options["ffmpeg"].with_libvpx = True
             self.options["ffmpeg"].with_libmp3lame = False
             self.options["ffmpeg"].with_libfdk_aac = False

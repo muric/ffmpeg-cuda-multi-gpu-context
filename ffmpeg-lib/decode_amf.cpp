@@ -17,11 +17,15 @@
 #include <stdlib.h>
 #include <string.h>
 #include <string>
+// FFmpeg 9.0+ не включает extern "C" в headers — символы mangle'ятся
+// при C++ компиляции. Оборачиваем в extern "C" вручную.
+extern "C" {
 #include <libavcodec/avcodec.h>
 #include <libavformat/avformat.h>
 #include <libavutil/error.h>
 #include <libavutil/hwcontext.h>
 #include <libavutil/imgutils.h>
+}
 #include <spdlog/spdlog.h>
 
 // ---------------------------------------------------------------------------
