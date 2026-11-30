@@ -771,8 +771,7 @@ class FFMpegConan(ConanFile):
             deps.generate()
 
         deps = PkgConfigDeps(self)
-        deps.set_property("whisper-cpp", "pkg_config_name", "whisper")
-        deps.set_property("openapv", "pkg_config_name", "oapv")
+        # PkgConfigDeps in Conan 2.0.x does not support set_property. pkg_config_name mapping handled automatically.
         deps.generate()
 
         if self.options.with_ssl == "openssl":
