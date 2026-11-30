@@ -58,9 +58,13 @@ jobs:
           TGT=$(find build -name "ffmpeg*Target*.cmake" 2>/dev/null | head -1)
           [ -n "$TGT" ] && grep -E "ffmpeg::|IMPORTED_LOCATION|LIBRARY_TYPE" "$TGT" | head -20
           echo "=== ffmpeg package lib ==="
-          PKG=$(conan cache path "ffmpeg/9.0.2@self-muradyan/stable:*" 2>&1 | grep "/p" | head -1)
+          PKG=$(conan cache path "ffmpeg/9.0.2@self-muradyan/stable:*" 2>&1 | grep -v "Warning\|warning\|urllib" | grep "/p" | head -1)
           echo "PKG=$PKG"
           [ -n "$PKG" ] && ls "$PKG/lib/" 2>/dev/null | head -10
+          echo "=== link.txt (after cmake configure) ==="
+          cat build/ffmpeg-lib/CMakeFiles/decode_amf.dir/link.txt 2>/dev/null || echo "NO link.txt yet"
+          echo "=== conan_toolchain CMAKE_PREFIX_PATH ==="
+          grep -i "prefix_path\|CMAKE_PREFIX" build/conan_toolchain.cmake 2>/dev/null | head -5
           set -e
 
       - name: Build
