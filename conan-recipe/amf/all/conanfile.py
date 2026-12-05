@@ -13,9 +13,12 @@ class amfConan(ConanFile):
     amf_header = "amf/public/include/"
 
     def source(self):
+        # fetch --depth 1 + checkout FETCH_HEAD вместо полного clone:
+        # repo AMF большой, а нам нужен один зафиксированный commit.
         git = Git(self)
-        git.clone(url="https://github.com/GPUOpen-LibrariesAndSDKs/AMF.git", target=".")
-        git.checkout("a118570647cfa579af8875c3955a314c3ddd7058")
+        git.fetch_commit(
+            url="https://github.com/GPUOpen-LibrariesAndSDKs/AMF.git",
+            commit="a118570647cfa579af8875c3955a314c3ddd7058")
 
     def build(self):
         self.output.info("Header only package, skipping build")
