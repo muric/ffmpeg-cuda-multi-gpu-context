@@ -1,4 +1,5 @@
 sources:
   "v1.4.30":
     url: "https://github.com/GPUOpen-LibrariesAndSDKs/AMF.git"
-    commit: "a118570647cfa579af8875c3955a314c3ddd7058"
+    # lightweight тег v1.4.30 указывает ровно на этот commit
+    commit: "v1.4.30"  # a118570647cfa579af8875c3955a314c3ddd7058
