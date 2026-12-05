@@ -10,15 +10,15 @@ class amfConan(ConanFile):
     settings = "os", "compiler", "arch", "build_type"
     description = "AMF codec headers for ffmpeg"
     build_policy = "missing"
+    exports = "conandata.yml"
     amf_header = "amf/public/include/"
 
     def source(self):
-        # fetch --depth 1 + checkout FETCH_HEAD вместо полного clone:
-        # repo AMF большой, а нам нужен один зафиксированный commit.
+        # У AMF нет релизных tarball'ов — только git repo.
+        # fetch_commit: init + fetch --depth 1 <commit> + checkout FETCH_HEAD
+        # (вместо полного clone — repo тяжёлый, нужен один зафиксированный commit).
         git = Git(self)
-        git.fetch_commit(
-            url="https://github.com/GPUOpen-LibrariesAndSDKs/AMF.git",
-            commit="a118570647cfa579af8875c3955a314c3ddd7058")
+        git.fetch_commit(**self.conan_data["sources"][self.version])
 
     def build(self):
         self.output.info("Header only package, skipping build")
